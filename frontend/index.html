@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro Caseta · Laboratorio de Electrónica · ITLM</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <div class="ribbon">
+    <div><span class="ribbon__dot"></span>Caseta de Electrónica · Servicio Social · 2026</div>
+    <div id="ribbon-clock">—</div>
+  </div>
+
+  <header class="masthead">
+    <div class="masthead__logos">
+      <img src="img/logo-itlm.png" alt="Instituto Tecnológico de Los Mochis" />
+      <div class="masthead__divider"></div>
+      <img src="img/logo-tecnm.svg" alt="Tecnológico Nacional de México" style="height: 36px;" />
+    </div>
+    <div>
+      <div class="masthead__subtitle">Tecnológico Nacional de México · Campus Los Mochis</div>
+      <div class="masthead__title">Caseta del Laboratorio de Electrónica</div>
+    </div>
+    <div class="masthead__clock">
+      <div class="masthead__clock-time" id="head-time">—</div>
+      <div class="masthead__clock-date" id="head-date">—</div>
+    </div>
+  </header>
+
+  <main class="landing">
+
+    <section class="landing__brand">
+      <div>
+        <div class="landing__eyebrow">⌁ Servicio Social · Ciclo 2026</div>
+        <h1 class="landing__headline">
+          Registro y <em>asistencia</em> de la caseta.
+        </h1>
+        <p class="landing__lede">
+          Plataforma interna para la administración de altas, horarios, rondines de limpieza y marcaje biométrico de los alumnos de servicio social adscritos al laboratorio.
+        </p>
+      </div>
+      <div class="landing__meta">
+        <div>
+          <div>Responsable</div>
+          <strong>Prof. Sócrates Lugo Zavala</strong>
+        </div>
+        <div>
+          <div>Tolerancia de entrada</div>
+          <strong>15 minutos</strong>
+        </div>
+        <div>
+          <div>Identificación</div>
+          <strong>Huella digital</strong>
+        </div>
+        <div>
+          <div>Ubicación</div>
+          <strong>Laboratorio de Electrónica</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing__roles">
+      <div>
+        <div class="landing__eyebrow">Selecciona tu rol</div>
+        <p style="font-family: var(--font-display); font-size: 22px; font-variation-settings:'opsz' 24; max-width: 36ch; margin-top: 8px;">
+          Identifícate para acceder a tu panel correspondiente.
+        </p>
+      </div>
+
+      <button class="role-card" data-role="admin">
+        <div class="role-card__num">01 / ACCESO</div>
+        <div>
+          <div class="role-card__title">Administrador</div>
+          <div class="role-card__desc">Gestión de alumnos, horarios, limpieza y notificaciones.</div>
+        </div>
+        <div class="role-card__arrow">→</div>
+      </button>
+
+      <button class="role-card" data-role="alumno">
+        <div class="role-card__num">02 / ACCESO</div>
+        <div>
+          <div class="role-card__title">Alumno de servicio</div>
+          <div class="role-card__desc">Marcaje biométrico de entrada y salida. Consulta tu horario.</div>
+        </div>
+        <div class="role-card__arrow">→</div>
+      </button>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div>Instituto Tecnológico de Los Mochis · TecNM</div>
+    <div>Sistema interno · Uso académico</div>
+  </footer>
+
+  <script src="js/storage.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    UI.startClock(document.getElementById('head-time'), document.getElementById('head-date'));
+    UI.startClock(document.getElementById('ribbon-clock'), null);
+
+    document.querySelectorAll('.role-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const role = card.dataset.role;
+        if (role === 'admin') openAdminLogin();
+        else openAlumnoLogin();
+      });
+    });
+
+    function openAdminLogin() {
+      const { close, body } = UI.openModal(`
+        <div class="modal__label">01 / Acceso administrador</div>
+        <div class="modal__title">Identificación</div>
+        <p class="muted" style="font-size:14px; margin-bottom:18px;">Ingresa la contraseña institucional asignada al responsable de la caseta.</p>
+        <div class="field">
+          <label>Contraseña</label>
+          <input type="password" id="admin-pwd" autofocus />
+        </div>
+        <div class="row-actions" style="margin-top: 22px; justify-content: flex-end;">
+          <button class="btn btn--ghost" id="cancel-btn">Cancelar</button>
+          <button class="btn" id="enter-btn">Entrar →</button>
+        </div>
+        <div style="margin-top:18px; padding-top:14px; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 11px; color: var(--ink-mute); letter-spacing: 0.1em;">
+          Contraseña inicial: <strong style="color: var(--amber)">socrates2024</strong>
+        </div>
+      `);
+      const pwd = body.querySelector('#admin-pwd');
+      const submit = () => {
+        if (pwd.value === DB.state.configuracion.adminPassword) {
+          DB.iniciarSesion('admin');
+          location.href = 'admin.html';
+        } else {
+          UI.toast('Contraseña incorrecta', { kind: 'danger', label: 'Acceso denegado' });
+          pwd.value = '';
+          pwd.focus();
+        }
+      };
+      body.querySelector('#enter-btn').addEventListener('click', submit);
+      body.querySelector('#cancel-btn').addEventListener('click', close);
+      pwd.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+    }
+
+    function openAlumnoLogin() {
+      const alumnos = DB.listAlumnos({ soloActivos: true });
+      if (alumnos.length === 0) {
+        UI.toast('No hay alumnos registrados. Pide al administrador que te dé de alta.', { kind: 'warning', label: 'Sin registro' });
+        return;
+      }
+      const options = alumnos.map(a =>
+        `<option value="${a.id}">${a.nombre} — ${a.numeroControl}</option>`
+      ).join('');
+
+      const { close, body } = UI.openModal(`
+        <div class="modal__label">02 / Acceso alumno</div>
+        <div class="modal__title">¿Quién eres?</div>
+        <p class="muted" style="font-size:14px; margin-bottom:18px;">Selecciona tu nombre. En la siguiente pantalla colocarás tu huella para registrar entrada o salida.</p>
+        <div class="field">
+          <label>Alumno de servicio social</label>
+          <select id="alumno-select">${options}</select>
+        </div>
+        <div class="row-actions" style="margin-top: 22px; justify-content: flex-end;">
+          <button class="btn btn--ghost" id="cancel-btn">Cancelar</button>
+          <button class="btn" id="enter-btn">Continuar →</button>
+        </div>
+      `);
+      const submit = () => {
+        const id = body.querySelector('#alumno-select').value;
+        DB.iniciarSesion('alumno', id);
+        location.href = 'alumno.html';
+      };
+      body.querySelector('#enter-btn').addEventListener('click', submit);
+      body.querySelector('#cancel-btn').addEventListener('click', close);
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel administrador · Registro Caseta</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <div class="ribbon">
+    <div><span class="ribbon__dot"></span>Panel del administrador · Sesión activa</div>
+    <div id="ribbon-clock">—</div>
+  </div>
+
+  <header class="masthead">
+    <div class="masthead__logos">
+      <img src="img/logo-itlm.png" alt="ITLM" />
+      <div class="masthead__divider"></div>
+      <img src="img/logo-tecnm.svg" alt="TecNM" style="height: 36px;" />
+    </div>
+    <div>
+      <div class="masthead__subtitle">Caseta · Laboratorio de Electrónica</div>
+      <div class="masthead__title">Panel del administrador</div>
+    </div>
+    <div class="masthead__clock">
+      <div class="masthead__clock-time" id="head-time">—</div>
+      <div class="masthead__clock-date" id="head-date">—</div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="sidebar__user">
+        <div class="sidebar__user-role">Administrador</div>
+        <div class="sidebar__user-name">Sócrates Lugo Zavala</div>
+        <div class="sidebar__user-meta">Profesor responsable</div>
+      </div>
+      <ul class="nav">
+        <li class="nav__item is-active" data-section="overview">
+          <span class="nav__item-num">01</span> Resumen
+        </li>
+        <li class="nav__item" data-section="alumnos">
+          <span class="nav__item-num">02</span> Alumnos
+        </li>
+        <li class="nav__item" data-section="limpieza">
+          <span class="nav__item-num">03</span> Limpieza
+        </li>
+        <li class="nav__item" data-section="notificaciones">
+          <span class="nav__item-num">04</span> Notificaciones
+          <span class="nav__item-badge" id="notif-badge" hidden>0</span>
+        </li>
+        <li class="nav__item" data-section="historial">
+          <span class="nav__item-num">05</span> Historial
+        </li>
+      </ul>
+      <button class="sidebar__logout" id="logout-btn">Cerrar sesión</button>
+    </aside>
+
+    <main class="main">
+
+      <!-- ============== OVERVIEW ============== -->
+      <section class="section is-active" data-section="overview">
+        <div class="section-head">
+          <div>
+            <div class="section-head__num">01 / Estado actual</div>
+            <h2 class="section-head__title">Resumen del <em>día</em></h2>
+          </div>
+          <div class="section-head__sub" id="overview-date">—</div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="card card--accent">
+            <div class="card__label">Alumnos activos</div>
+            <div class="card__value tabular" id="stat-activos">—</div>
+            <div class="card__hint">En servicio social vigente</div>
+          </div>
+          <div class="card">
+            <div class="card__label">Asistencias hoy</div>
+            <div class="card__value tabular" id="stat-asistencias">—</div>
+            <div class="card__hint" id="stat-asistencias-hint">—</div>
+          </div>
+          <div class="card">
+            <div class="card__label">Retardos hoy</div>
+            <div class="card__value tabular" id="stat-retardos">—</div>
+            <div class="card__hint">Excedieron 15 min de tolerancia</div>
+          </div>
+          <div class="card card--ink">
+            <div class="card__label">Limpieza de hoy</div>
+            <div class="card__value" id="stat-limpieza" style="font-size: 24px; line-height: 1.2;">—</div>
+            <div class="card__hint" id="stat-limpieza-hint">—</div>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top: 16px;">
+          <div>
+            <div class="section-head__num">Movimiento del día</div>
+            <h3 class="section-head__title" style="font-size: 26px;">Marcajes recientes</h3>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Alumno</th>
+                <th>Horario</th>
+                <th>Entrada</th>
+                <th>Salida</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="recent-tbody">
+              <tr><td colspan="5" class="empty">Sin marcajes registrados hoy.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============== ALUMNOS ============== -->
+      <section class="section" data-section="alumnos">
+        <div class="section-head">
+          <div>
+            <div class="section-head__num">02 / Padrón</div>
+            <h2 class="section-head__title">Alumnos de <em>servicio</em></h2>
+          </div>
+          <button class="btn" id="add-alumno-btn">+ Dar de alta</button>
+        </div>
+
+        <div class="toolbar">
+          <input class="toolbar__search" id="alumno-search" placeholder="Buscar por nombre, control o carrera…" />
+          <div class="row-actions">
+            <label class="mono" style="font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute); display:flex; align-items:center; gap:8px;">
+              <input type="checkbox" id="solo-activos" checked /> solo activos
+            </label>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nombre</th>
+                <th>Núm. control</th>
+                <th>Carrera</th>
+                <th>Sem.</th>
+                <th>Horario</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="alumnos-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============== LIMPIEZA ============== -->
+      <section class="section" data-section="limpieza">
+        <div class="section-head">
+          <div>
+            <div class="section-head__num">03 / Rondín semanal</div>
+            <h2 class="section-head__title">Rol de <em>limpieza</em></h2>
+          </div>
+          <button class="btn" id="asignar-limpieza-btn">+ Asignar turno</button>
+        </div>
+        <p class="muted" style="margin-bottom: 24px; max-width: 60ch;">Asigna a un alumno por día. Cada alumno verá su próximo turno desde su panel.</p>
+
+        <div class="list" id="limpieza-list"></div>
+      </section>
+
+      <!-- ============== NOTIFICACIONES ============== -->
+      <section class="section" data-section="notificaciones">
+        <div class="section-head">
+          <div>
+            <div class="section-head__num">04 / Avisos automáticos</div>
+            <h2 class="section-head__title">Notificaciones</h2>
+          </div>
+          <button class="btn btn--ghost" id="leer-todas-btn">Marcar todas como leídas</button>
+        </div>
+        <p class="muted" style="margin-bottom: 24px; max-width: 60ch;">Se genera un aviso cuando un alumno marca su entrada más de 15 minutos después de su horario asignado.</p>
+
+        <div class="list" id="notif-list"></div>
+      </section>
+
+      <!-- ============== HISTORIAL ============== -->
+      <section class="section" data-section="historial">
+        <div class="section-head">
+          <div>
+            <div class="section-head__num">05 / Bitácora</div>
+            <h2 class="section-head__title">Historial de <em>asistencias</em></h2>
+          </div>
+          <div class="row-actions">
+            <select id="historial-filtro-alumno" class="toolbar__search" style="width: auto;">
+              <option value="">Todos los alumnos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Alumno</th>
+                <th>Horario</th>
+                <th>Entrada</th>
+                <th>Salida</th>
+                <th>Tarde</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="historial-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="footer">
+    <div>Instituto Tecnológico de Los Mochis · TecNM</div>
+    <div>Sesión: Administrador</div>
+  </footer>
+
+  <script src="js/storage.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/admin.js"></script>
+
+</body>
+</html>
